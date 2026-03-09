@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Jeraldmemo – Sudomemo‑Style Homepage</title>
+
+<style>
+/* ================================
+   GLOBAL
+================================ */
+body {
+  margin: 0;
+  padding: 0;
+  background: #f2f2f2;
+  font-family: "Verdana", sans-serif;
+  color: #333;
+}
+
+#page {
+  width: 960px;
+  margin: 0 auto;
+}
+
+/* ================================
+   HEADER
+================================ */
+header {
+  background: #ff7f00;
+  background: linear-gradient(#ff8c00, #ffb347);
+  padding: 10px 15px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header .logo {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+nav a:hover,
+nav a.active {
+  background: rgba(255,255,255,0.25);
+}
+
+/* ================================
+   LAYOUT
+================================ */
+#layout {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+#main {
+  flex: 1;
+}
+
+#sidebar {
+  width: 260px;
+}
+
+/* ================================
+   PANELS
+================================ */
+.panel {
+  background: white;
+  border: 1px solid #d0d0d0;
+  margin-bottom: 12px;
+}
+
+.panel-title {
+  background: #f4f4f4;
+  padding: 6px 8px;
+  font-weight: bold;
+  border-bottom: 1px solid #d0d0d0;
+}
+
+.panel-body {
+  padding: 8px;
+  font-size: 13px;
+}
+
+.flipnote-list,
+.channel-list,
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.flipnote-list li,
+.channel-list li,
+.news-list li {
+  padding: 4px 0;
+  border-bottom: 1px dotted #ddd;
+}
+
+.flipnote-list li:last-child,
+.channel-list li:last-child,
+.news-list li:last-child {
+  border-bottom: none;
+}
+
+.flipnote-title {
+  font-weight: bold;
+}
+
+.flipnote-meta {
+  font-size: 11px;
+  color: #777;
+}
+
+/* ================================
+   FEATURED
+================================ */
+#featured {
+  height: 140px;
+  background: #fffbe8;
+  border: 1px solid #e0d8a0;
+  margin-bottom: 12px;
+  padding: 10px;
+}
+
+#featured .title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+#featured .creator {
+  font-size: 12px;
+  color: #777;
+}
+
+/* ================================
+   FOOTER
+================================ */
+footer {
+  margin-top: 20px;
+  padding: 10px;
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+}
+</style>
+
+</head>
+<body>
+
+<div id="page">
+
+<header>
+  <div class="logo">Jeraldmemo</div>
+  <nav>
+    <ul>
+      <li><a class="active">Home</a></li>
+      <li><a>Channels</a></li>
+      <li><a>Creators</a></li>
+      <li><a>News</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- FEATURED -->
+<div id="featured">
+  <div class="title" id="featured-title">Loading featured…</div>
+  <div class="creator" id="featured-creator"></div>
+  <div class="desc" id="featured-desc"></div>
+</div>
+
+<div id="layout">
+
+  <!-- MAIN COLUMN -->
+  <div id="main">
+
+    <div class="panel">
+      <div class="panel-title">Latest Flipnotes</div>
+      <div class="panel-body">
+        <ul id="latest-list" class="flipnote-list"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">What’s Hot</div>
+      <div class="panel-body">
+        <ul id="hot-list" class="flipnote-list"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Popular Channels</div>
+      <div class="panel-body">
+        <ul id="channels-list" class="channel-list"></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+
+    <div class="panel">
+      <div class="panel-title">Creator Login</div>
+      <div class="panel-body">
+        <input type="text" placeholder="Enter FSID" style="width:100%;padding:4px;">
+        <button style="margin-top:6px;width:100%;">Log In</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">News</div>
+      <div class="panel-body">
+        <ul id="news-list" class="news-list"></ul>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  © 2026 Jeraldmemo — Inspired by Sudomemo & Flipnote Hatena
+</footer>
+
+</div>
+
+<script>
+// ================================
+// MOCK API (replace with real endpoints)
+// ================================
+const API = {
+  async featured() {
+    return {
+      title: "Featured Flipnote",
+      creator: "913304C0CC74CC1F@DSi",
+      desc: "A classic DS-era animation."
+    };
+  },
+  async latest() {
+    return [
+      { title: "First Flipnote", creator: "913304C0CC74CC1F@DSi", stars: 5 },
+      { title: "Bouncy Frog", creator: "FROG1234567890AB@DSi", stars: 12 }
+    ];
+  },
+  async hot() {
+    return [
+      { title: "Popular Flipnote", creator: "HOTUSER123456789@DSi", stars: 42 }
+    ];
+  },
+  async channels() {
+    return [
+      { name: "Featured", count: 120 },
+      { name: "Comedy", count: 80 },
+      { name: "Music", count: 64 }
+    ];
+  },
+  async news() {
+    return [
+      { text: "Jeraldmemo beta is live." },
+      { text: "DSi uploads now supported." }
+    ];
+  }
+};
+
+// ================================
+// RENDER HELPERS
+// ================================
+function li(text) {
+  const el = document.createElement("li");
+  el.textContent = text;
+  return el;
+}
+
+function flipnoteItem(item) {
+  const el = document.createElement("li");
+  el.innerHTML = `
+    <div class="flipnote-title">${item.title}</div>
+    <div class="flipnote-meta">by ${item.creator} · ⭐ ${item.stars}</div>
+  `;
+  return el;
+}
+
+// ================================
+// PAGE LOAD
+// ================================
+async function loadPage() {
+  // Featured
+  const f = await API.featured();
+  document.getElementById("featured-title").textContent = f.title;
+  document.getElementById("featured-creator").textContent = "by " + f.creator;
+  document.getElementById("featured-desc").textContent = f.desc;
+
+  // Latest
+  const latest = await API.latest();
+  const latestList = document.getElementById("latest-list");
+  latest.forEach(item => latestList.appendChild(flipnoteItem(item)));
+
+  // Hot
+  const hot = await API.hot();
+  const hotList = document.getElementById("hot-list");
+  hot.forEach(item => hotList.appendChild(flipnoteItem(item)));
+
+  // Channels
+  const channels = await API.channels();
+  const channelsList = document.getElementById("channels-list");
+  channels.forEach(ch => channelsList.appendChild(li(`${ch.name} (${ch.count})`)));
+
+  // News
+  const news = await API.news();
+  const newsList = document.getElementById("news-list");
+  news.forEach(n => newsList.appendChild(li(n.text)));
+}
+
+loadPage();
+</script>
+
+</body>
+</html>
